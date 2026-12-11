@@ -652,22 +652,22 @@
                         </select>
                     </div>
 
-                    <!-- Hàng 3: Người đi xe & SĐT -->
+                    <!-- Hàng 3: Người đi xe & SĐT (không bắt buộc) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Người đi xe *</label>
-                            <input type="text" id="f-passenger-name" required placeholder="VD: Anh Hoàng Minh Tuấn / Mr. Park" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:border-teal-500 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Người đi xe</label>
+                            <input type="text" id="f-passenger-name" placeholder="VD: Anh Hoàng Minh Tuấn / Mr. Park" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:border-teal-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Điện thoại người đi *</label>
-                            <input type="tel" id="f-passenger-phone" required placeholder="VD: 0904.112.233" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:border-teal-500 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Điện thoại người đi</label>
+                            <input type="tel" id="f-passenger-phone" placeholder="VD: 0904.112.233" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:border-teal-500 focus:outline-none">
                         </div>
                     </div>
 
-                    <!-- Hàng 4: Người đặt hộ & Địa chỉ đón -->
+                    <!-- Hàng 4: Người đặt & Địa chỉ đón -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên người đặt hộ / Lễ tân</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên người đặt / Lễ tân</label>
                             <input type="text" id="f-booker-name" placeholder="VD: Ms. Hương / KS La Sinfonia" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:border-teal-500 focus:outline-none">
                         </div>
                         <div>
@@ -1696,7 +1696,7 @@
                             '<div class="min-w-0 space-y-0.5">' +
                                 '<div class="font-bold text-slate-900 text-xs leading-snug">' + escapeHtml(t.route) + '</div>' +
                                 (t.pickupAddress ? ('<div class="text-[11px] text-slate-500 truncate">Đón: ' + escapeHtml(t.pickupAddress) + '</div>') : '') +
-                                '<div class="text-[11px] text-slate-700 truncate">Khách: <strong class="text-slate-900">' + escapeHtml(t.passengerName) + '</strong></div>' +
+                                '<div class="text-[11px] text-slate-700 truncate">Khách: <strong class="text-slate-900">' + escapeHtml(t.passengerName || t.bookerName || 'Chưa cập nhật') + '</strong></div>' +
                                 custPhoneHtml +
                             '</div>' +
                             '<button type="button" data-action="copy-trip-tt" data-id="' + t.id + '" title="Copy thông tin đón khách" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold shrink-0 shadow-2xs transition">' + copySvg + '<span>Khách</span></button>' +
@@ -1771,7 +1771,7 @@
                     var detailRow = '';
                     if (isExpanded) {
                         var leftItems = [];
-                        if (t.bookerName) leftItems.push('<div><span class="text-slate-400">Người đặt hộ:</span> <strong class="text-slate-800">' + escapeHtml(t.bookerName) + '</strong></div>');
+                        if (t.bookerName) leftItems.push('<div><span class="text-slate-400">Người đặt:</span> <strong class="text-slate-800">' + escapeHtml(t.bookerName) + '</strong></div>');
                         if (t.pickupAddress) leftItems.push('<div><span class="text-slate-400">Điểm đón:</span> <strong class="text-slate-800">' + escapeHtml(t.pickupAddress) + '</strong></div>');
                         if (t.note) leftItems.push('<div><span class="text-slate-400">Ghi chú ĐH:</span> <span class="text-amber-800 font-semibold">' + escapeHtml(t.note) + '</span></div>');
                         if (leftItems.length === 0) leftItems.push('<div class="text-slate-400">Không có ghi chú bổ sung.</div>');
@@ -1993,7 +1993,7 @@
                     return '<tr class="hover:bg-slate-50">' +
                         '<td class="py-3 px-3.5 align-top"><div class="font-extrabold text-slate-900">#' + escapeHtml(t.tripCode) + '</div><div class="text-[11px] text-slate-500 mt-0.5">' + formatTripDateTime(t.date, t.time) + '</div></td>' +
                         '<td class="py-3 px-3.5 align-top"><div class="font-bold text-purple-800">' + escapeHtml(t.partnerName || 'Đối tác') + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(t.vehicleType) + (t.plate ? (' • ' + escapeHtml(t.plate)) : '') + '</div></td>' +
-                        '<td class="py-3 px-3.5 align-top"><div class="font-bold text-slate-900">' + escapeHtml(t.route) + '</div><div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(t.passengerName) + '</div></td>' +
+                        '<td class="py-3 px-3.5 align-top"><div class="font-bold text-slate-900">' + escapeHtml(t.route) + '</div><div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(t.passengerName || t.bookerName || 'Khách đặt xe') + '</div></td>' +
                         '<td class="py-3 px-3.5 align-top text-right space-y-0.5"><div class="font-extrabold text-rose-600">' + formatVND(cost) + '</div><div class="text-[10px] text-slate-500">Giao ' + formatVND(t.partnerCost) + ' + PS ' + formatVND(t.partnerExtra) + '</div><div class="text-[11px] font-bold text-emerald-600">Lãi: ' + formatVND(rev - cost) + '</div></td>' +
                         '<td class="py-3 px-3.5 align-top text-center">' + actionBtn + '</td>' +
                     '</tr>';
@@ -2837,8 +2837,8 @@
                 var time = document.getElementById('f-time').value;
                 var passengerName = document.getElementById('f-passenger-name').value.trim();
                 var route = document.getElementById('f-route').value.trim();
-                if (!tripCode || !date || !time || !passengerName || !route) {
-                    showToast('Vui lòng nhập đủ Mã chuyến, Ngày giờ đón, Người đi xe và Lộ trình!');
+                if (!tripCode || !date || !time || !route) {
+                    showToast('Vui lòng nhập đủ Mã chuyến, Ngày giờ đón và Lộ trình!');
                     return;
                 }
 
@@ -3061,14 +3061,13 @@
                     var ttt = state.trips.find(function (x) { return x.id === btn.dataset.id; });
                     if (!ttt) return;
                     var textTT = [
-                        'LỆNH VẬN CHUYỂN ĐỨC ANH - MÃ #' + ttt.tripCode,
-                        '• Dịch vụ: ' + (ttt.serviceType || 'Đón'),
-                        '• Thời gian đón: ' + formatTripDateTime(ttt.date, ttt.time),
-                        '• Khách đi: ' + ttt.passengerName + (ttt.passengerPhone ? (' - ' + ttt.passengerPhone) : ''),
-                        ttt.bookerName ? ('• Người đặt hộ: ' + ttt.bookerName) : '',
-                        ttt.pickupAddress ? ('• Điểm đón: ' + ttt.pickupAddress) : '',
-                        '• Lộ trình: ' + ttt.route,
-                        ttt.note ? ('• Ghi chú: ' + ttt.note) : ''
+                        'LỆNH VẬN CHUYỂN - MÃ #' + ttt.tripCode,
+                        '- Dịch vụ: ' + (ttt.serviceType || 'Đón'),
+                        '- Thời gian đón: ' + formatTripDateTime(ttt.date, ttt.time),
+                        (ttt.passengerName || ttt.passengerPhone) ? ('- Khách đi: ' + (ttt.passengerName || 'Khách') + (ttt.passengerPhone ? (' - ' + ttt.passengerPhone) : '')) : '',
+                        ttt.pickupAddress ? ('- Điểm đón: ' + ttt.pickupAddress) : '',
+                        '- Lộ trình: ' + ttt.route,
+                        ttt.note ? ('- Ghi chú: ' + ttt.note) : ''
                     ].filter(Boolean).join(NEWLINE);
                     copyToClipboard(textTT, 'Đã copy thông tin đón khách!');
                 } else if (action === 'copy-trip-car') {
