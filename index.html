@@ -1150,6 +1150,14 @@
                 '0107721998': {
                     name: 'CÔNG TY CỔ PHẦN LỮ HÀNH VIỆT NAM TRAVEL',
                     address: 'Tầng 5, Tòa nhà 168 Cầu Giấy, Quận Cầu Giấy, Thành phố Hà Nội'
+                },
+                '0101248141': {
+                    name: 'CÔNG TY CỔ PHẦN FPT SOFTWARE',
+                    address: 'Tòa nhà FPT, Số 17 Duy Tân, Quận Cầu Giấy, Thành phố Hà Nội'
+                },
+                '2300825699': {
+                    name: 'CÔNG TY TNHH SAMSUNG DISPLAY VIỆT NAM',
+                    address: 'Khu công nghiệp Yên Phong, Tỉnh Bắc Ninh'
                 }
             };
 
@@ -1184,6 +1192,7 @@
 
             var state = {
                 lastUpdated: 0,
+                sample15Added: false,
                 trips: [],
                 clients: [],
                 vehicles: [],
@@ -1365,6 +1374,7 @@
                             });
                             state.rolePermissions.admin.viewTrips = true;
                             state.rolePermissions.admin.managePermissions = true;
+                            state.sample15Added = true;
                             saveState();
                             renderAll();
                             showToast('Đã khôi phục thành công ' + state.trips.length + ' chuyến xe!');
@@ -1704,38 +1714,66 @@
                     });
             }
 
-            /* ==================== DỮ LIỆU MẪU & LƯU TRỮ ==================== */
+            /* ==================== DỮ LIỆU MẪU (18 CUỐC XE ĐA DẠNG ĐỂ KIỂM THỬ) ==================== */
             function buildSampleState() {
-                var today = getTodayISO();
                 var now = new Date();
-                var soonDateObj = new Date(now.getTime() + 58 * 60 * 1000);
-                var soonDate = soonDateObj.getFullYear() + '-' + pad2(soonDateObj.getMonth() + 1) + '-' + pad2(soonDateObj.getDate());
-                var soonTime = pad2(soonDateObj.getHours()) + ':' + pad2(soonDateObj.getMinutes());
+                var today = getTodayISO();
 
-                var dYesterday = new Date();
-                dYesterday.setDate(dYesterday.getDate() - 1);
-                var yesterday = dYesterday.getFullYear() + '-' + pad2(dYesterday.getMonth() + 1) + '-' + pad2(dYesterday.getDate());
+                function offsetDate(offsetDays) {
+                    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+                    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+                }
 
-                var dNext = new Date();
-                dNext.setDate(dNext.getDate() + 15);
-                var soonInspection = dNext.getFullYear() + '-' + pad2(dNext.getMonth() + 1) + '-' + pad2(dNext.getDate());
+                function offsetDateTime(offsetMinutes) {
+                    var d = new Date(now.getTime() + offsetMinutes * 60 * 1000);
+                    return {
+                        date: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()),
+                        time: pad2(d.getHours()) + ':' + pad2(d.getMinutes())
+                    };
+                }
+
+                function prevMonthDate(dayNum) {
+                    var d = new Date(now.getFullYear(), now.getMonth() - 1, Math.min(dayNum, 28));
+                    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+                }
+
+                var soon58 = offsetDateTime(58);
+                var soon35 = offsetDateTime(35);
+                var overdue18 = offsetDateTime(-18);
+                var assignedSoon75 = offsetDateTime(75);
+                var yesterday = offsetDate(-1);
+                var soonInspection = offsetDate(15);
+                var overdueInspection = offsetDate(-5);
+                var nearInspection22 = offsetDate(22);
 
                 return {
                     lastUpdated: Date.now(),
+                    sample15Added: true,
                     pins: { admin: '1111', dispatcher: '2222', accountant: '3333', driver: '4444' },
                     rolePermissions: buildDefaultRolePermissions(),
                     clients: [
                         { id: 'c1', source: 'Khách Sạn', name: 'CÔNG TY CỔ PHẦN DU LỊCH KHÁCH SẠN LESTAR', contact: 'Lễ tân KS Lestar', phone: '024 3643 2666', mst: '0108923112', email: 'ketoan@lestarhotel.vn', address: '33-35 Hàng Dầu, Hoàn Kiếm, Hà Nội' },
                         { id: 'c2', source: 'Hợp đồng', name: 'CÔNG TY CỔ PHẦN LỮ HÀNH VIỆT NAM TRAVEL', contact: 'Anh Minh điều hành', phone: '0988.221.445', mst: '0107721998', email: 'booking@vntravel.vn', address: '168 Cầu Giấy, Hà Nội' },
-                        { id: 'c3', source: 'Sàn OTA', name: 'Klook / Trip.com Partner Vietnam', contact: 'Bộ phận Điều phối OTA', phone: '0909.555.888', mst: '', email: 'ops@ota-partner.vn', address: 'Ba Đình, Hà Nội' }
+                        { id: 'c3', source: 'Sàn OTA', name: 'Klook / Trip.com Partner Vietnam', contact: 'Bộ phận Điều phối OTA', phone: '0909.555.888', mst: '', email: 'ops@ota-partner.vn', address: 'Ba Đình, Hà Nội' },
+                        { id: 'c4', source: 'Khách Sạn', name: 'Capella Hanoi Hotel', contact: 'Ms. Trang Concierge', phone: '024 3987 8888', mst: '0109123456', email: 'concierge@capellahanoi.vn', address: '11 Lê Phụng Hiểu, Hoàn Kiếm, Hà Nội' },
+                        { id: 'c5', source: 'Khách Sạn', name: 'Peridot Grand Luxury Boutique', contact: 'Mr. Long Lễ tân', phone: '024 3828 0099', mst: '0107889911', email: 'fo@peridotgrand.com', address: '33 Đường Thành, Hoàn Kiếm, Hà Nội' },
+                        { id: 'c6', source: 'Hợp đồng', name: 'CÔNG TY TNHH SAMSUNG DISPLAY VIỆT NAM', contact: 'Ms. Lan Hành chính', phone: '0912.778.334', mst: '2300825699', email: 'admin.sdv@samsung.com', address: 'KCN Yên Phong, Bắc Ninh' },
+                        { id: 'c7', source: 'Hợp đồng', name: 'CÔNG TY CỔ PHẦN FPT SOFTWARE', contact: 'Anh Tuấn Ban Đối ngoại', phone: '0983.445.667', mst: '0101248141', email: 'hoadon@fpt.com', address: '17 Duy Tân, Cầu Giấy, Hà Nội' },
+                        { id: 'c8', source: 'Sàn OTA', name: 'GetYourGuide / Viator VN', contact: 'Nhóm Ops Quốc tế', phone: '0904.666.777', mst: '', email: 'dispatch@gyg-vn.com', address: 'Tây Hồ, Hà Nội' }
                     ],
                     vehicles: [
                         { id: 'v1', plate: '29B-309.44', type: '16 chỗ', model: 'Ford Transit', color: 'Bạc', chassis: 'RL41600928172', engine: 'D4CB981271', inspectionDate: soonInspection, maintenance: 'Thay dầu máy mốc 80.000km, kiểm tra má phanh' },
-                        { id: 'v2', plate: '30K-558.29', type: '7 chỗ', model: 'Toyota Fortuner', color: 'Đen', chassis: 'MHF7001928311', engine: '2GD8812310', inspectionDate: '2027-06-15', maintenance: 'Đã bảo dưỡng định kỳ tháng này' }
+                        { id: 'v2', plate: '30K-558.29', type: '7 chỗ', model: 'Toyota Fortuner', color: 'Đen', chassis: 'MHF7001928311', engine: '2GD8812310', inspectionDate: '2027-06-15', maintenance: 'Đã bảo dưỡng định kỳ tháng này' },
+                        { id: 'v3', plate: '29B-618.22', type: '29 chỗ', model: 'Hyundai County', color: 'Trắng', chassis: 'KMC2900182734', engine: 'D4GA771920', inspectionDate: overdueInspection, maintenance: 'Cần đưa đi đăng kiểm gấp & kiểm tra lốp sau' },
+                        { id: 'v4', plate: '30H-924.15', type: 'Limousine 9 chỗ', model: 'DCar Solati', color: 'Đen', chassis: 'HYL0988712345', engine: 'D4CB551209', inspectionDate: '2027-09-20', maintenance: 'Bảo dưỡng ghế massage khoang VIP ổn định' },
+                        { id: 'v5', plate: '30F-771.08', type: '4 chỗ', model: 'Toyota Camry', color: 'Trắng', chassis: 'TOY4001928371', engine: '2AR6612098', inspectionDate: nearInspection22, maintenance: 'Chuẩn bị thay lọc gió điều hòa' }
                     ],
                     drivers: [
                         { id: 'd1', name: 'Phạm Đức Anh', phone: '0977.112.233', salary: 9000000, commission: 10 },
-                        { id: 'd2', name: 'Nguyễn Văn Hùng', phone: '0966.889.102', salary: 8500000, commission: 8 }
+                        { id: 'd2', name: 'Nguyễn Văn Hùng', phone: '0966.889.102', salary: 8500000, commission: 8 },
+                        { id: 'd3', name: 'Vũ Minh Đức', phone: '0913.456.789', salary: 9500000, commission: 10 },
+                        { id: 'd4', name: 'Đặng Quốc Bảo', phone: '0982.334.556', salary: 8800000, commission: 9 },
+                        { id: 'd5', name: 'Hoàng Văn Tuấn', phone: '0903.778.991', salary: 10000000, commission: 12 }
                     ],
                     trips: [
                         {
@@ -1752,7 +1790,7 @@
                             financeNote: 'Lái xe thu tiền mặt từ lễ tân', customerProof: '', partnerProof: ''
                         },
                         {
-                            id: 't2', tripCode: '2', serviceType: 'Tour 1 ngày 10 giờ', date: soonDate, time: soonTime, status: 'upcoming',
+                            id: 't2', tripCode: '2', serviceType: 'Tour 1 ngày 10 giờ', date: soon58.date, time: soon58.time, status: 'upcoming',
                             source: 'Hợp đồng', clientId: 'c2', passengerName: 'Đoàn VN Travel (15 khách)', passengerPhone: '0988.221.445',
                             bookerName: 'Anh Minh điều hành', pickupAddress: 'BigC Thăng Long - Trần Duy Hưng',
                             route: 'BigC Thăng Long → KDL Sapa (Lào Cai) 2 ngày 1 đêm', note: 'Đón đúng giờ, chuẩn bị nước suối trên xe',
@@ -1778,11 +1816,219 @@
                             partnerCost: 1350000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
                             hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
                             financeNote: 'Khách đã chuyển khoản đủ', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't4', tripCode: '4', serviceType: 'Đón', date: soon35.date, time: soon35.time, status: 'upcoming',
+                            source: 'Khách Sạn', clientId: 'c4', passengerName: 'Ms. Kim Soo-Jin', passengerPhone: '0918.223.445',
+                            bookerName: 'Ms. Trang Concierge', pickupAddress: 'Ga T2 Sân bay Nội Bài - Cột 8',
+                            route: 'Sân bay Nội Bài (Ga T2) → KS Capella 11 Lê Phụng Hiểu', note: 'Chuyến bay OZ733 hạ cánh sớm, cần gấp xe đón',
+                            fleetType: 'inhouse', companyVehicleId: '', companyDriverId: '', partnerName: '',
+                            vehicleType: '7 chỗ', carModel: 'Toyota Fortuner', carColor: 'Đen', plate: '',
+                            driver: '', driverPhone: '',
+                            price: 650000, extraFee: 0, payment: 'unpaid',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 170000,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Gộp công nợ cuối tháng KS Capella', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't5', tripCode: '5', serviceType: 'Tiễn', date: overdue18.date, time: overdue18.time, status: 'upcoming',
+                            source: 'Sàn OTA', clientId: 'c3', passengerName: 'Mr. Thomas Mueller', passengerPhone: '0902.556.118',
+                            bookerName: 'Ops Klook VN', pickupAddress: '28 Mã Mây, Hoàn Kiếm',
+                            route: 'Phố Cổ Hà Nội → Sân bay Nội Bài (Ga T2)', note: 'Khách chờ tại sảnh chính, ưu tiên gọi điều phối gấp',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Minh Phát',
+                            vehicleType: '4 chỗ', carModel: 'Toyota Camry', carColor: 'Trắng', plate: '',
+                            driver: '', driverPhone: '',
+                            price: 420000, extraFee: 0, payment: 'driver_collect',
+                            partnerCost: 300000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Lái xe thu tiền mặt từ khách rồi đối soát', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't6', tripCode: '6', serviceType: 'Đón', date: assignedSoon75.date, time: assignedSoon75.time, status: 'upcoming',
+                            source: 'Khách Lẻ', clientId: '', passengerName: 'Chị Nguyễn Thu Hà', passengerPhone: '0989.114.229',
+                            bookerName: '', pickupAddress: 'Ga T1 Sân bay Nội Bài - Sảnh E',
+                            route: 'Sân bay Nội Bài (Ga T1) → Times City Park Hill', note: 'Chuyến bay VN214, khách mang 1 xe đẩy trẻ em',
+                            fleetType: 'inhouse', companyVehicleId: 'v2', companyDriverId: 'd1', partnerName: '',
+                            vehicleType: '7 chỗ', carModel: 'Toyota Fortuner', carColor: 'Đen', plate: '30K-558.29',
+                            driver: 'Phạm Đức Anh', driverPhone: '0977.112.233',
+                            price: 600000, extraFee: 100000, payment: 'deposit',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 160000,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Đã cọc 200.000đ qua MB Bank, thu nốt 500.000đ', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't7', tripCode: '7', serviceType: 'Tour 1 ngày 10 giờ', date: today, time: '07:30', status: 'ongoing',
+                            source: 'Hợp đồng', clientId: 'c6', passengerName: 'Đoàn Kỹ sư Samsung (6 khách)', passengerPhone: '0912.778.334',
+                            bookerName: 'Ms. Lan Hành chính', pickupAddress: 'KS Lotte Liễu Giai, Ba Đình',
+                            route: 'Lotte Liễu Giai → Nhà máy Samsung Yên Phong (Bắc Ninh) → Lotte', note: 'Phục vụ nước khoáng & khăn lạnh, lái xe mặc sơ mi',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Limousine Sao Việt',
+                            vehicleType: 'Limousine 9 chỗ', carModel: 'DCar Solati', carColor: 'Đen', plate: '29B-991.88',
+                            driver: 'Trần Minh Quân', driverPhone: '0945.667.889',
+                            price: 3800000, extraFee: 200000, payment: 'unpaid',
+                            partnerCost: 2900000, partnerExtra: 100000, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: true, vatMst: '2300825699', vatEmail: 'admin.sdv@samsung.com',
+                            vatCompany: 'CÔNG TY TNHH SAMSUNG DISPLAY VIỆT NAM',
+                            vatAddress: 'Khu công nghiệp Yên Phong, Tỉnh Bắc Ninh', vatNote: 'Xuất hóa đơn VAT 8% kèm bảng kê lộ trình',
+                            financeNote: 'Phụ thu 200k phát sinh chờ thêm 1 giờ', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't8', tripCode: '8', serviceType: 'Đi city', date: offsetDate(1), time: '08:30', status: 'upcoming',
+                            source: 'Sàn OTA', clientId: 'c8', passengerName: 'Family Mr. Jack Miller', passengerPhone: '',
+                            bookerName: 'Ops GetYourGuide', pickupAddress: 'KS Sofitel Legend Metropole',
+                            route: 'City Tour Hà Nội: Văn Miếu → Lăng Bác → Chùa Trấn Quốc → Phố Cổ', note: 'Khách Mỹ, thích ăn Phở Thìn Lò Đúc lúc 12h',
+                            fleetType: 'inhouse', companyVehicleId: 'v4', companyDriverId: 'd5', partnerName: '',
+                            vehicleType: 'Limousine 9 chỗ', carModel: 'DCar Solati', carColor: 'Đen', plate: '30H-924.15',
+                            driver: 'Hoàng Văn Tuấn', driverPhone: '0903.778.991',
+                            price: 2100000, extraFee: 0, payment: 'paid',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 450000,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Sàn GetYourGuide thanh toán chuyển khoản trước', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't9', tripCode: '9', serviceType: 'Tour 1 ngày 5 giờ', date: offsetDate(1), time: '13:30', status: 'upcoming',
+                            source: 'Khách Sạn', clientId: 'c5', passengerName: 'Ms. Claire Dubois (10 khách)', passengerPhone: '0907.882.341',
+                            bookerName: 'Mr. Long Lễ tân', pickupAddress: '33 Đường Thành, Hoàn Kiếm',
+                            route: 'KS Peridot Grand → Làng gốm Bát Tràng → Phố Cổ Hà Nội', note: 'Đưa khách vào xưởng gốm truyền thống có HDV',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Hoàng Long',
+                            vehicleType: '16 chỗ', carModel: 'Hyundai Solati', carColor: 'Bạc', plate: '29B-542.19',
+                            driver: 'Ngô Văn Dũng', driverPhone: '0916.334.772',
+                            price: 1950000, extraFee: 0, payment: 'unpaid',
+                            partnerCost: 1450000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'KS Peridot Grand chốt công nợ hàng tuần', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't10', tripCode: '10', serviceType: 'Đón', date: offsetDate(2), time: '06:00', status: 'upcoming',
+                            source: 'Hợp đồng', clientId: 'c7', passengerName: 'Đoàn FPT Software (22 nhân sự)', passengerPhone: '0983.445.667',
+                            bookerName: 'Anh Tuấn Ban Đối ngoại', pickupAddress: 'Tòa nhà FPT, 17 Duy Tân, Cầu Giấy',
+                            route: '17 Duy Tân, Hà Nội → Khu CNC VSIP Hải Phòng', note: 'Đoàn mang nhiều vali thiết bị, xe tới trước 15 phút',
+                            fleetType: 'inhouse', companyVehicleId: 'v3', companyDriverId: 'd3', partnerName: '',
+                            vehicleType: '29 chỗ', carModel: 'Hyundai County', carColor: 'Trắng', plate: '29B-618.22',
+                            driver: 'Vũ Minh Đức', driverPhone: '0913.456.789',
+                            price: 2800000, extraFee: 0, payment: 'unpaid',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 680000,
+                            hasVat: true, vatMst: '0101248141', vatEmail: 'hoadon@fpt.com',
+                            vatCompany: 'CÔNG TY CỔ PHẦN FPT SOFTWARE',
+                            vatAddress: 'Tòa nhà FPT, Số 17 Duy Tân, Quận Cầu Giấy, Thành phố Hà Nội', vatNote: 'Xuất hóa đơn điện tử gửi mail kế toán',
+                            financeNote: 'Thanh toán chuyển khoản sau 15 ngày', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't11', tripCode: '11', serviceType: 'Tiễn', date: offsetDate(3), time: '17:45', status: 'upcoming',
+                            source: 'Khách Sạn', clientId: 'c1', passengerName: 'Mr. Kenji Takahashi', passengerPhone: '0936.771.204',
+                            bookerName: 'Lễ tân - KS Lestar', pickupAddress: '33 Hàng Dầu, Hoàn Kiếm',
+                            route: 'KS Lestar 33 Hàng Dầu → Sân bay Nội Bài (Ga T2)', note: 'Đón sảnh trước, báo lễ tân khi xe còn cách 10 phút',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Minh Phát',
+                            vehicleType: '7 chỗ', carModel: 'Toyota Innova Cross', carColor: 'Xám', plate: '30K-412.68',
+                            driver: 'Lê Quốc Huy', driverPhone: '0971.552.890',
+                            price: 550000, extraFee: 0, payment: 'driver_collect',
+                            partnerCost: 380000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Lái xe thu tiền mặt trực tiếp tại lễ tân', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't12', tripCode: '12', serviceType: 'Tour 1 ngày 10 giờ', date: offsetDate(-2), time: '07:00', status: 'completed',
+                            source: 'Hợp đồng', clientId: 'c2', passengerName: 'Đoàn VN Travel (24 khách)', passengerPhone: '0988.221.445',
+                            bookerName: 'Anh Minh điều hành', pickupAddress: 'Nhà hát Lớn Hà Nội',
+                            route: 'Hà Nội → Tràng An → Hang Múa → Bái Đính (Ninh Bình) → Hà Nội', note: 'Khách ăn trưa tại nhà hàng Hoàng Giang',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Thành Công',
+                            vehicleType: '29 chỗ', carModel: 'Thaco Town', carColor: 'Trắng', plate: '29B-708.33',
+                            driver: 'Nguyễn Hữu Phước', driverPhone: '0904.331.665',
+                            price: 4500000, extraFee: 300000, payment: 'paid',
+                            partnerCost: 3500000, partnerExtra: 150000, partnerPaidStatus: 'paid', inhouseCost: 0,
+                            hasVat: true, vatMst: '0107721998', vatEmail: 'booking@vntravel.vn',
+                            vatCompany: 'CÔNG TY CỔ PHẦN LỮ HÀNH VIỆT NAM TRAVEL',
+                            vatAddress: '168 Cầu Giấy, Hà Nội', vatNote: 'Đã gửi hóa đơn nháp xác nhận',
+                            financeNote: 'Đã thu đủ và đã tất toán cho Nhà xe Thành Công', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't13', tripCode: '13', serviceType: 'Đón', date: offsetDate(-3), time: '22:30', status: 'completed',
+                            source: 'Khách Sạn', clientId: 'c4', passengerName: 'Mr. Alexander Petrov', passengerPhone: '0911.448.992',
+                            bookerName: 'Ms. Trang Concierge', pickupAddress: 'Ga T2 Sân bay Nội Bài - Cột 12',
+                            route: 'Sân bay Nội Bài (Ga T2) → KS Capella Hanoi', note: 'Phụ thu đón đêm sau 22:00',
+                            fleetType: 'inhouse', companyVehicleId: 'v5', companyDriverId: 'd4', partnerName: '',
+                            vehicleType: '4 chỗ', carModel: 'Toyota Camry', carColor: 'Trắng', plate: '30F-771.08',
+                            driver: 'Đặng Quốc Bảo', driverPhone: '0982.334.556',
+                            price: 750000, extraFee: 150000, payment: 'paid',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 190000,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'KS đã chuyển khoản thanh toán đủ', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't14', tripCode: '14', serviceType: 'Đi city', date: offsetDate(-5), time: '09:00', status: 'completed',
+                            source: 'Sàn OTA', clientId: 'c3', passengerName: 'Group Ms. Mei Ling (11 khách)', passengerPhone: '0932.881.447',
+                            bookerName: 'Ops Klook VN', pickupAddress: 'Landmark 72, Phạm Hùng',
+                            route: 'Landmark 72 → Hồ Gươm → Chợ Đồng Xuân → Hồ Tây → Landmark 72', note: 'Nhắc lái xe giữ liên lạc qua WhatsApp với khách',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Hoàng Long',
+                            vehicleType: '16 chỗ', carModel: 'Ford Transit', carColor: 'Bạc', plate: '29B-334.91',
+                            driver: 'Phạm Văn Sơn', driverPhone: '0986.224.119',
+                            price: 1650000, extraFee: 0, payment: 'paid',
+                            partnerCost: 1200000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Còn chưa trả Nhà xe Hoàng Long', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't15', tripCode: '15', serviceType: 'Khác', date: offsetDate(-7), time: '05:30', status: 'completed',
+                            source: 'Khách Lẻ', clientId: '', passengerName: 'Anh Phạm Việt Hoàng (Nhóm Golf)', passengerPhone: '0903.551.882',
+                            bookerName: '', pickupAddress: 'Vinhomes Riverside, Long Biên',
+                            route: 'Long Biên → Sân Golf Tam Đảo (Vĩnh Phúc) → Long Biên', note: 'Khách mang 4 bộ gậy golf lớn, xếp gọn cốp sau',
+                            fleetType: 'inhouse', companyVehicleId: 'v2', companyDriverId: 'd1', partnerName: '',
+                            vehicleType: '7 chỗ', carModel: 'Toyota Fortuner', carColor: 'Đen', plate: '30K-558.29',
+                            driver: 'Phạm Đức Anh', driverPhone: '0977.112.233',
+                            price: 3400000, extraFee: 0, payment: 'deposit',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 720000,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Đã đặt cọc 1.000.000đ, chờ thanh toán nốt 2.400.000đ', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't16', tripCode: '16', serviceType: 'Tiễn', date: offsetDate(-9), time: '15:15', status: 'completed',
+                            source: 'Khách Lẻ', clientId: '', passengerName: 'Chị Vũ Thanh Mai', passengerPhone: '0978.442.110',
+                            bookerName: '', pickupAddress: 'Royal City R2, Thanh Xuân',
+                            route: 'Royal City → Sân bay Nội Bài (Ga T1)', note: 'Đổi xe gấp do tắc đường (mẫu kiểm tra lãi âm)',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Nhà xe Minh Phát',
+                            vehicleType: '4 chỗ', carModel: 'Mazda 3', carColor: 'Đỏ', plate: '30G-885.12',
+                            driver: 'Bùi Đức Thịnh', driverPhone: '0969.118.227',
+                            price: 350000, extraFee: 0, payment: 'paid',
+                            partnerCost: 450000, partnerExtra: 100000, partnerPaidStatus: 'paid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Chấp nhận bù lỗ 200k giữ uy tín khách quen', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't17', tripCode: '17', serviceType: 'Đón', date: offsetDate(-4), time: '11:00', status: 'cancelled',
+                            source: 'Sàn OTA', clientId: 'c8', passengerName: 'Mr. Daniel Park', passengerPhone: '0905.774.221',
+                            bookerName: 'Ops GetYourGuide', pickupAddress: 'Ga T1 Sân bay Nội Bài',
+                            route: 'Sân bay Nội Bài → Phố Cổ Hà Nội', note: 'Khách hủy sát giờ do trễ chuyến bay từ Đà Nẵng',
+                            fleetType: 'partner', companyVehicleId: '', companyDriverId: '', partnerName: 'Limousine Sao Việt',
+                            vehicleType: 'Limousine 9 chỗ', carModel: 'DCar Solati', carColor: 'Đen', plate: '',
+                            driver: '', driverPhone: '',
+                            price: 1500000, extraFee: 0, payment: 'unpaid',
+                            partnerCost: 1100000, partnerExtra: 0, partnerPaidStatus: 'unpaid', inhouseCost: 0,
+                            hasVat: false, vatMst: '', vatEmail: '', vatCompany: '', vatAddress: '', vatNote: '',
+                            financeNote: 'Hủy chuyến không phát sinh phí', customerProof: '', partnerProof: ''
+                        },
+                        {
+                            id: 't18', tripCode: '18', serviceType: 'Tour 1 ngày 10 giờ', date: prevMonthDate(19), time: '07:30', status: 'completed',
+                            source: 'Hợp đồng', clientId: 'c7', passengerName: 'Đoàn Khách Nhật FPT (7 khách)', passengerPhone: '0983.445.667',
+                            bookerName: 'Anh Tuấn Ban Đối ngoại', pickupAddress: 'KS Daewoo, 360 Kim Mã',
+                            route: 'Daewoo → Vịnh Hạ Long (Cảng Sun Group) → Daewoo', note: 'Chuyến tháng trước phục vụ so sánh báo cáo tăng/giảm',
+                            fleetType: 'inhouse', companyVehicleId: 'v4', companyDriverId: 'd5', partnerName: '',
+                            vehicleType: 'Limousine 9 chỗ', carModel: 'DCar Solati', carColor: 'Đen', plate: '30H-924.15',
+                            driver: 'Hoàng Văn Tuấn', driverPhone: '0903.778.991',
+                            price: 4900000, extraFee: 400000, payment: 'paid',
+                            partnerCost: 0, partnerExtra: 0, partnerPaidStatus: 'paid', inhouseCost: 950000,
+                            hasVat: true, vatMst: '0101248141', vatEmail: 'hoadon@fpt.com',
+                            vatCompany: 'CÔNG TY CỔ PHẦN FPT SOFTWARE',
+                            vatAddress: 'Tòa nhà FPT, Số 17 Duy Tân, Quận Cầu Giấy, Thành phố Hà Nội', vatNote: 'Đã xuất hóa đơn VAT kỳ tháng trước',
+                            financeNote: 'Đã tất toán đầy đủ trong kỳ trước', customerProof: '', partnerProof: ''
                         }
                     ],
                     expenses: [
                         { id: 'e1', date: today, category: 'Xăng dầu định kỳ', vehicle: '30K-558.29', note: 'Đổ đầy bình dầu chạy tuyến Nội Bài', amount: 650000 },
-                        { id: 'e2', date: yesterday, category: 'Phí VETC / Cầu đường', vehicle: '29B-309.44', note: 'Nạp tài khoản VETC tháng 12', amount: 500000 }
+                        { id: 'e2', date: yesterday, category: 'Phí VETC / Cầu đường', vehicle: '29B-309.44', note: 'Nạp tài khoản VETC tháng 12', amount: 500000 },
+                        { id: 'e3', date: offsetDate(-2), category: 'Bảo dưỡng / Sửa xe', vehicle: '29B-618.22', note: 'Thay 2 lốp sau chuẩn bị đi đăng kiểm', amount: 4200000 },
+                        { id: 'e4', date: offsetDate(-4), category: 'Xăng dầu định kỳ', vehicle: '30H-924.15', note: 'Đổ dầu DO phục vụ khách City Tour', amount: 950000 },
+                        { id: 'e5', date: offsetDate(-6), category: 'Chi phí văn phòng', vehicle: '', note: 'Mua nước suối, khăn lạnh & bảng tên đón khách', amount: 480000 },
+                        { id: 'e6', date: prevMonthDate(15), category: 'Lương / Phụ cấp', vehicle: '', note: 'Phụ cấp trực đêm tháng trước cho lái xe', amount: 1500000 },
+                        { id: 'e7', date: prevMonthDate(22), category: 'Bảo dưỡng / Sửa xe', vehicle: '30F-771.08', note: 'Thay dầu máy định kỳ xe Camry', amount: 1200000 }
                     ],
                     auditLogs: [
                         {
@@ -1791,6 +2037,37 @@
                             changes: [
                                 { field: 'Dịch vụ', oldVal: 'Đi city', newVal: 'Tour 1 ngày 10 giờ' },
                                 { field: 'Cước thu khách', oldVal: '5.500.000đ', newVal: '5.800.000đ' }
+                            ]
+                        },
+                        {
+                            id: 'log2', tripId: 't4', tripCode: '4', editOrder: 1, actionType: 'Sửa lệnh',
+                            actor: 'Điều hành xe', timestamp: getNowStamp24(),
+                            changes: [
+                                { field: 'Lưu ý đặc biệt', oldVal: '(trống)', newVal: 'Chuyến bay OZ733 hạ cánh sớm, cần gấp xe đón' }
+                            ]
+                        },
+                        {
+                            id: 'log3', tripId: 't7', tripCode: '7', editOrder: 1, actionType: 'Sửa lệnh',
+                            actor: 'Kế toán', timestamp: getNowStamp24(),
+                            changes: [
+                                { field: 'Phụ thu', oldVal: '0đ', newVal: '200.000đ' },
+                                { field: 'Phát sinh ĐT', oldVal: '0đ', newVal: '100.000đ' }
+                            ]
+                        },
+                        {
+                            id: 'log4', tripId: 't12', tripCode: '12', editOrder: 1, actionType: 'Sửa lệnh',
+                            actor: 'Kế toán', timestamp: getNowStamp24(),
+                            changes: [
+                                { field: 'Khách TT', oldVal: 'unpaid', newVal: 'paid' },
+                                { field: 'Trả ĐT', oldVal: 'unpaid', newVal: 'paid' }
+                            ]
+                        },
+                        {
+                            id: 'log5', tripId: 't16', tripCode: '16', editOrder: 1, actionType: 'Sửa lệnh',
+                            actor: 'Giám đốc Đức Anh', timestamp: getNowStamp24(),
+                            changes: [
+                                { field: 'Trả đối tác', oldVal: '300.000đ', newVal: '450.000đ' },
+                                { field: 'Phát sinh ĐT', oldVal: '0đ', newVal: '100.000đ' }
                             ]
                         }
                     ]
@@ -1812,6 +2089,54 @@
                             });
                             state.rolePermissions.admin.viewTrips = true;
                             state.rolePermissions.admin.managePermissions = true;
+
+                            // Tự động nạp thêm 15 mẫu kiểm thử nếu trình duyệt vẫn chỉ có bộ dữ liệu mẫu cũ ít dòng
+                            if (!parsed.sample15Added && state.trips.length <= 5) {
+                                var existingTripIds = {};
+                                var existingCodes = {};
+                                state.trips.forEach(function (t) {
+                                    existingTripIds[t.id] = true;
+                                    existingCodes[toStr(t.tripCode)] = true;
+                                });
+                                baseSample.trips.forEach(function (st) {
+                                    if (!existingTripIds[st.id] && !existingCodes[toStr(st.tripCode)]) {
+                                        state.trips.push(st);
+                                    }
+                                });
+
+                                var existingClientIds = {};
+                                state.clients.forEach(function (c) { existingClientIds[c.id] = true; });
+                                baseSample.clients.forEach(function (sc) {
+                                    if (!existingClientIds[sc.id]) state.clients.push(sc);
+                                });
+
+                                var existingVehIds = {};
+                                state.vehicles.forEach(function (v) { existingVehIds[v.id] = true; });
+                                baseSample.vehicles.forEach(function (sv) {
+                                    if (!existingVehIds[sv.id]) state.vehicles.push(sv);
+                                });
+
+                                var existingDrvIds = {};
+                                state.drivers.forEach(function (d) { existingDrvIds[d.id] = true; });
+                                baseSample.drivers.forEach(function (sd) {
+                                    if (!existingDrvIds[sd.id]) state.drivers.push(sd);
+                                });
+
+                                var existingExpIds = {};
+                                state.expenses.forEach(function (e) { existingExpIds[e.id] = true; });
+                                baseSample.expenses.forEach(function (se) {
+                                    if (!existingExpIds[se.id]) state.expenses.push(se);
+                                });
+
+                                var existingLogIds = {};
+                                state.auditLogs.forEach(function (l) { existingLogIds[l.id] = true; });
+                                baseSample.auditLogs.forEach(function (sl) {
+                                    if (!existingLogIds[sl.id]) state.auditLogs.push(sl);
+                                });
+
+                                state.sample15Added = true;
+                                saveState();
+                            }
                             return;
                         }
                     }
@@ -1976,18 +2301,30 @@
                         ? '<button type="button" data-action="quick-complete" data-id="' + t.id + '" class="h-6 px-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-[10.5px] font-bold shadow-2xs transition">✓ Xong</button>'
                         : '';
                     var editPencilBtn = canEditTrip
-                        ? '<button type="button" data-action="edit-trip" data-id="' + t.id + '" title="Chỉnh sửa lệnh" class="h-6 w-6 rounded-md bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center shadow-2xs transition shrink-0">' +
-                            '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
+                        ? '<button type="button" data-action="edit-trip" data-id="' + t.id + '" title="Chỉnh sửa lệnh" class="h-7 w-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center shadow-2xs transition shrink-0">' +
+                            '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
+                          '</button>'
+                        : '';
+                    var detailIconBtn = '<button type="button" data-action="toggle-expand" data-id="' + t.id + '" title="' + (isExp ? 'Thu gọn chi tiết' : 'Xem chi tiết lệnh') + '" class="h-7 w-7 rounded-lg border flex items-center justify-center shadow-2xs transition shrink-0 ' +
+                        (isExp ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white hover:bg-slate-100 border-slate-200/90 text-slate-700') + '">' +
+                        '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>' +
+                    '</button>';
+                    var historyIconBtn = canViewAudit
+                        ? '<button type="button" data-action="open-trip-history" data-id="' + t.id + '" title="Lịch sử chỉnh sửa (' + logsCount + ')" class="h-7 w-7 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center relative shadow-2xs transition shrink-0">' +
+                            '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                            (logsCount > 0 ? '<span class="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-amber-600 text-white text-[9px] font-extrabold flex items-center justify-center leading-none">' + logsCount + '</span>' : '') +
                           '</button>'
                         : '';
                     var delBtn = canDelete
-                        ? '<button type="button" data-action="delete-trip" data-id="' + t.id + '" class="h-6 px-1.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10.5px] font-bold">Xóa</button>'
+                        ? '<button type="button" data-action="delete-trip" data-id="' + t.id + '" title="Xóa lệnh" class="h-7 w-7 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shadow-2xs transition shrink-0">' +
+                            '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+                          '</button>'
                         : '';
 
-                    var actionsBarHtml = '<div class="mt-2 pt-1.5 border-t border-slate-200/70 flex items-center gap-1">' +
+                    var actionsBarHtml = '<div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center gap-1.5 flex-nowrap">' +
                         editPencilBtn +
-                        '<button type="button" data-action="toggle-expand" data-id="' + t.id + '" class="h-6 px-1.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-[10.5px] font-bold">Chi tiết ▾</button>' +
-                        (canViewAudit ? '<button type="button" data-action="open-trip-history" data-id="' + t.id + '" class="h-6 px-1.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10.5px] font-bold">LS(' + logsCount + ')</button>' : '') +
+                        detailIconBtn +
+                        historyIconBtn +
                         delBtn +
                     '</div>';
 
@@ -2039,7 +2376,7 @@
                                 specialNoteHtml +
                             '</div>' +
                             (canCopy ? '<button type="button" data-action="copy-tt" data-id="' + t.id + '" title="Copy thông tin đón khách" class="shrink-0 h-7 px-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs">' +
-                                '<svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 0 002 2z"/></svg>' +
+                                '<svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>' +
                                 '<span>Khách</span>' +
                             '</button>' : '') +
                         '</div>' +
@@ -2066,7 +2403,7 @@
                                 '<div class="text-[11px] text-slate-700 mt-0.5 flex flex-wrap items-center gap-x-1"><span class="text-slate-400">LX:</span> <strong class="text-slate-900">' + escapeHtml(t.driver || 'Chưa gán LX') + '</strong>' + driverPhoneInline + '</div>' +
                             '</div>' +
                             (canCopy ? '<button type="button" data-action="copy-car" data-id="' + t.id + '" title="Copy thông tin xe phục vụ" class="shrink-0 h-7 px-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs">' +
-                                '<svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 0 002 2z"/></svg>' +
+                                '<svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>' +
                                 '<span>Xe</span>' +
                             '</button>' : '') +
                         '</div>' +
@@ -3212,10 +3549,10 @@
                 } else if (action === 'export-excel') {
                     exportCSV();
                 } else if (action === 'ask-reset-sample') {
-                    openConfirm('Khôi phục dữ liệu mẫu?', 'Toàn bộ dữ liệu hiện tại sẽ được đưa về dữ liệu mẫu ban đầu.', function () {
+                    openConfirm('Khôi phục dữ liệu mẫu?', 'Toàn bộ dữ liệu hiện tại sẽ được đưa về 18 cuốc xe mẫu kiểm thử ban đầu.', function () {
                         state = buildSampleState();
                         saveState(); renderAll();
-                        showToast('Đã khôi phục dữ liệu mẫu');
+                        showToast('Đã nạp lại 18 mẫu dữ liệu kiểm thử');
                     });
                 }
             });
