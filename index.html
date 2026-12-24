@@ -2936,6 +2936,24 @@
         saveTripForm();
       });
 
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var suggestBox = document.getElementById('f-client-suggest-list');
+          if (suggestBox && !suggestBox.classList.contains('hidden')) {
+            hideClientSuggestions();
+            return;
+          }
+          var modalIds = ['proof-modal', 'confirm-modal', 'history-modal', 'role-modal', 'sync-modal', 'client-modal', 'vehicle-modal', 'driver-modal', 'expense-modal', 'trip-drawer'];
+          for (var i = 0; i < modalIds.length; i++) {
+            var el = document.getElementById(modalIds[i]);
+            if (el && !el.classList.contains('hidden')) {
+              closeModal(modalIds[i]);
+              break;
+            }
+          }
+        }
+      });
+
       function bindProof(inputId, labelId, isCust) {
         var inp = document.getElementById(inputId);
         if (!inp) return;
